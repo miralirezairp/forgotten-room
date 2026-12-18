@@ -13,9 +13,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare
+      - name: Prepare Android signing
         run: |
-          mkdir -p build
+          mkdir -p build "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          fi
           godot --headless --editor --path . --quit
       - name: Export Android APK
         run: godot --headless --path . --export-debug "Android" build/ForgottenRoom.apk
